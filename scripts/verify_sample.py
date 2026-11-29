@@ -87,6 +87,14 @@ def validate(root: Path) -> dict[str, int]:
     require(warnings == manifest.get("warnings"), "warning count differs from manifest")
     require(len(issues) == manifest.get("reported_issues"),
             "reported issue count differs from manifest")
+    report = normalized_text((root / "report.html").read_bytes())
+    summary = (
+        f"<p>{data_count} data {'record' if data_count == 1 else 'records'} · "
+        f"{errors} {'error' if errors == 1 else 'errors'} · "
+        f"{warnings} {'warning' if warnings == 1 else 'warnings'}</p>"
+    )
+    require(summary in report,
+            "report summary differs from manifest or uses incorrect singular/plural grammar")
     require(manifest.get("result") == "review_required", "unexpected sample result")
 
     archive = root / "synthetic-delivery.zip"
